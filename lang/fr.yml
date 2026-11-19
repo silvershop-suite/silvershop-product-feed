@@ -10,7 +10,7 @@ fr:
     MinPrice: 'Prix minimum'
     MinPriceDesc: 'Les produits vendus en dessous de ce prix sont exclus. 0 inclut tous les prix.'
     TabTitle: 'Flux de produits'
-    NoChannels: 'Aucun canal de flux n''est encore activé. Installez un connecteur de canal (par ex. silvershop/product-feed-google) et activez sa clé dans la configuration ChannelFeedRegistry.enabled_channels.'
+    NoChannels: 'Aucun canal de flux n''est encore activé. Installez un connecteur de canal (par ex. silvershop-suite/product-feed-google) et activez sa clé dans la configuration ChannelFeedRegistry.enabled_channels.'
     OutputDir: 'Les fichiers de flux sont écrits dans %s.'
     ChannelsHeader: 'Canaux activés'
   SilverShop\ProductFeed\Extension\ProductFeedBrandSiteConfigExtension:

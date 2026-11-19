@@ -10,7 +10,7 @@ en:
     MinPrice: 'Minimum price'
     MinPriceDesc: 'Products selling below this price are left out. 0 includes all prices.'
     TabTitle: 'Product feed'
-    NoChannels: 'No feed channels are enabled yet. Install a channel connector (e.g. silvershop/product-feed-google) and enable its key in the ChannelFeedRegistry.enabled_channels config.'
+    NoChannels: 'No feed channels are enabled yet. Install a channel connector (e.g. silvershop-suite/product-feed-google) and enable its key in the ChannelFeedRegistry.enabled_channels config.'
     OutputDir: 'Feed files are written to %s.'
     ChannelsHeader: 'Enabled channels'
   SilverShop\ProductFeed\Extension\ProductFeedBrandSiteConfigExtension:

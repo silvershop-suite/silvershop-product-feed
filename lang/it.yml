@@ -10,7 +10,7 @@ it:
     MinPrice: 'Prezzo minimo'
     MinPriceDesc: 'I prodotti venduti al di sotto di questo prezzo vengono esclusi. 0 include tutti i prezzi.'
     TabTitle: 'Feed di prodotto'
-    NoChannels: 'Nessun canale di feed è ancora abilitato. Installa un connettore di canale (es. silvershop/product-feed-google) e abilita la sua chiave nella configurazione ChannelFeedRegistry.enabled_channels.'
+    NoChannels: 'Nessun canale di feed è ancora abilitato. Installa un connettore di canale (es. silvershop-suite/product-feed-google) e abilita la sua chiave nella configurazione ChannelFeedRegistry.enabled_channels.'
     OutputDir: 'I file del feed vengono scritti in %s.'
     ChannelsHeader: 'Canali abilitati'
   SilverShop\ProductFeed\Extension\ProductFeedBrandSiteConfigExtension:

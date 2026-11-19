@@ -10,7 +10,7 @@ use SilverShop\Model\Buyable;
 /**
  * The field-mapping half of the feed seam — the interface a channel connector implements and registers so the core
  * can generate and serve its feed without knowing anything channel-specific. This is the product-feed analogue of
- * {@code silvershop/seo}'s {@code StructuredDataProvider} registry and {@code silvershop/newsletter}'s
+ * {@code silvershop-suite/seo}'s {@code StructuredDataProvider} registry and {@code silvershop-suite/newsletter}'s
  * {@code NewsletterProvider} registry.
  *
  * A channel is a pair: this object maps a normalised {@link CatalogProductData} VO onto the channel's attribute

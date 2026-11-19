@@ -16,7 +16,7 @@ SilverShop\ProductFeed\Registry\ChannelFeedRegistry:
   channels:
     # A deliberately non-production diagnostic channel (JSON Lines dump of the normalised VO). Registered so it is
     # discoverable/testable, but NOT enabled — a real channel ships in its own connector (e.g.
-    # silvershop/product-feed-google). A connector appends its own key here.
+    # silvershop-suite/product-feed-google). A connector appends its own key here.
     debug: 'SilverShop\ProductFeed\Format\Debug\DebugChannelFeed'
   # enabled_channels is intentionally empty: a fresh install writes no feed until a channel is enabled.
   enabled_channels: []
@@ -27,7 +27,7 @@ Only:
 After:
   - silvershop-product-feed
 ---
-# Brand include/exclude selection, wired only when silvershop/brands is installed (its many_many relations to the
+# Brand include/exclude selection, wired only when silvershop-suite/brands is installed (its many_many relations to the
 # Brand class live in the extension's PHP config and only resolve when this extension is applied).
 SilverStripe\SiteConfig\SiteConfig:
   extensions:

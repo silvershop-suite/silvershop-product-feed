@@ -22,9 +22,9 @@ use SilverStripe\Forms\TreeMultiselectField;
  *  - include / exclude by category (recursive);
  *  - a minimum selling price floor.
  *
- * Brand include/exclude is added by {@link ProductFeedBrandSiteConfigExtension} only when {@code silvershop/brands}
- * is installed. Which *channels* are enabled is a developer/config concern ({@code ChannelFeedRegistry}) and is shown
- * here read-only for reference.
+ * Brand include/exclude is added by {@link ProductFeedBrandSiteConfigExtension} only when
+ * {@code silvershop-suite/brands} is installed. Which *channels* are enabled is a developer/config concern
+ * ({@code ChannelFeedRegistry}) and is shown here read-only for reference.
  *
  * @property float $ProductFeedMinPrice
  * @extends Extension<\SilverStripe\SiteConfig\SiteConfig>
@@ -86,8 +86,9 @@ class ProductFeedSiteConfigExtension extends Extension
         if ($enabled === []) {
             $body = '<p>' . _t(
                 self::class . '.NoChannels',
-                'No feed channels are enabled yet. Install a channel connector (e.g. silvershop/product-feed-google) '
-                . 'and enable its key in the ChannelFeedRegistry.enabled_channels config.'
+                'No feed channels are enabled yet. Install a channel connector '
+                . '(e.g. silvershop-suite/product-feed-google) and enable its key in the '
+                . 'ChannelFeedRegistry.enabled_channels config.'
             ) . '</p>';
         } else {
             $rows = '';

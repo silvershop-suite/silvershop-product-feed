@@ -17,7 +17,7 @@ use Symbiote\QueuedJobs\Services\QueuedJobService;
  * {@code regenerate_interval_mins} later (one run scheduled at a time). This is the scheduling answer — the job
  * owns feed freshness so serving stays a zero-cost static-file read.
  *
- * Mirrors {@code silvershop/abandoned-cart}'s {@code ScanAbandonedCartsJob}. Arm it with
+ * Mirrors {@code silvershop-suite/abandoned-cart}'s {@code ScanAbandonedCartsJob}. Arm it with
  * {@code GenerateProductFeedTask --schedule} (it stays dormant until then).
  */
 class GenerateProductFeedJob extends AbstractQueuedJob

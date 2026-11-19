@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/silvershop-suite/silvershop-product-feed/actions/workflows/ci.yml/badge.svg)](https://github.com/silvershop-suite/silvershop-product-feed/actions/workflows/ci.yml)
 
-The **channel-agnostic product-feed core** for [SilverShop](https://github.com/silvershop/silvershop) on
+The **channel-agnostic product-feed core** for [SilverShop](https://github.com/silvershop/silvershop-core) on
 Silverstripe CMS 6. It selects feed-eligible catalogue products, normalises each one through
 [`silvershop-suite/catalog-data`](https://github.com/silvershop-suite/silvershop-catalog-data), hands them to a pluggable
 channel serializer, writes a static feed file **atomically**, and regenerates it on a schedule.

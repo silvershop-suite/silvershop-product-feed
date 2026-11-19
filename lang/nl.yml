@@ -10,7 +10,7 @@ nl:
     MinPrice: 'Minimumprijs'
     MinPriceDesc: 'Producten die onder deze prijs verkopen worden weggelaten. 0 neemt alle prijzen op.'
     TabTitle: 'Productfeed'
-    NoChannels: 'Er zijn nog geen feedkanalen ingeschakeld. Installeer een kanaalconnector (bijv. silvershop/product-feed-google) en schakel de sleutel in via de config ChannelFeedRegistry.enabled_channels.'
+    NoChannels: 'Er zijn nog geen feedkanalen ingeschakeld. Installeer een kanaalconnector (bijv. silvershop-suite/product-feed-google) en schakel de sleutel in via de config ChannelFeedRegistry.enabled_channels.'
     OutputDir: 'Feedbestanden worden geschreven naar %s.'
     ChannelsHeader: 'Ingeschakelde kanalen'
   SilverShop\ProductFeed\Extension\ProductFeedBrandSiteConfigExtension:

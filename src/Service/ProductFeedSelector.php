@@ -23,7 +23,8 @@ use SilverStripe\Versioned\Versioned;
  *  - **not excluded** — the per-product "Exclude from feed" flag is off;
  *  - **categories** — if any include categories are set, the product must be in one of them (recursively, via the
  *    core's {@code ProductsShowable()}); products in any exclude category are dropped;
- *  - **brands** — same include/exclude logic over {@code silvershop/brands} (guarded — no-op without that module);
+ *  - **brands** — same include/exclude logic over {@code silvershop-suite/brands} (guarded — no-op without that
+ *    module);
  *  - **minimum price** — the item's selling price must be at least the configured floor.
  *
  * {@link ProductFeedGenerator} calls {@see self::eligibleProducts()} for the DB-level product set, then expands each
@@ -187,7 +188,7 @@ class ProductFeedSelector
 
     /**
      * IDs of a SiteConfig many_many relation, or [] when the relation is not declared (e.g. the brand relations
-     * without {@code silvershop/brands}, which are added by a guarded extension). Detection uses the merged
+     * without {@code silvershop-suite/brands}, which are added by a guarded extension). Detection uses the merged
      * many_many config so it reflects whichever extensions are applied.
      *
      * @return array<int, int>
@@ -204,7 +205,7 @@ class ProductFeedSelector
 
     /**
      * Product IDs that appear in any of the given categories (recursively), via the core's {@code ProductsShowable()}
-     * — which is routed through {@code silvershop/category-index} when installed.
+     * — which is routed through {@code silvershop-suite/category-index} when installed.
      *
      * @param array<int, int> $categoryIDs
      * @return array<int, int>

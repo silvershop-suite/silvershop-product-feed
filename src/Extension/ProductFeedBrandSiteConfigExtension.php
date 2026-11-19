@@ -10,7 +10,7 @@ use SilverStripe\Forms\ListboxField;
 
 /**
  * Adds brand include/exclude to the SiteConfig "Product feed" tab. Wired onto {@link SiteConfig} only when
- * {@code silvershop/brands} is installed (see {@code _config/product-feed.yml}, guarded by {@code moduleexists}),
+ * {@code silvershop-suite/brands} is installed (see {@code _config/product-feed.yml}, guarded by {@code moduleexists}),
  * so the two many_many relations below only ever resolve to a real {@code Brand} class when that module is present.
  * The class is referenced by string (never imported) and read through {@code getManyManyComponents()}, so this
  * extension stays loadable and analysable with or without that module.

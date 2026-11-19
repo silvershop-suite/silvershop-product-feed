@@ -11,8 +11,8 @@ use SilverStripe\Core\Injector\Injector;
 
 /**
  * Registry of the feed channels. Channels are declared in config (key => Injector service) so a connector plugs in
- * without the core knowing about it — the exact analogue of {@code silvershop/seo}'s {@code StructuredDataRegistry}
- * and {@code silvershop/newsletter}'s {@code NewsletterProviderRegistry}:
+ * without the core knowing about it — the exact analogue of {@code silvershop-suite/seo}'s
+ * {@code StructuredDataRegistry} and {@code silvershop-suite/newsletter}'s {@code NewsletterProviderRegistry}:
  *
  *   SilverShop\ProductFeed\Registry\ChannelFeedRegistry:
  *     channels:
