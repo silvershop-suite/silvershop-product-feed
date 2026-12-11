@@ -28,17 +28,6 @@ catalogue ─▶ ProductFeedSelector ─▶ CatalogProductDataFactory ─▶ Cha
 Optional (soft, guarded): `silvershop-suite/brands` (brand include/exclude selection), `silvershop-suite/product-identity`
 (GTIN/MPN, surfaced through catalog-data).
 
-> **Release ordering.** `silvershop-suite/catalog-data` is not on Packagist yet, so the CI / a normal `composer require`
-> is **release-blocked until catalog-data is published** — a known release-ordering dependency, exactly like
-> `silvershop-suite/newsletter` → its ESP connectors. For development and the clean-room, install catalog-data (and its
-> own guarded soft-deps) as **path repositories**:
->
-> ```json
-> "repositories": [
->   { "type": "path", "url": "../silvershop-catalog-data", "options": { "symlink": false } }
-> ]
-> ```
-
 ## Installation
 
 ```bash
@@ -107,25 +96,51 @@ On the CMS *Settings → Shop → Product feed* tab (editor-facing):
 - **minimum price** floor;
 - **include / exclude brands** (only with `silvershop-suite/brands`).
 
-Plus a per-product **Exclude from feed** flag on each product. The hard rules are always applied: only **published**
-products on the Live stage, only **purchasable** buyables. Products with variations are emitted as separate items;
-`catalog-data` supplies the shared `item_group_id` so a channel can group variants.
+Plus a per-product **Exclude from feed** flag on each product. The hard rules are always applied, the way a visitor
+who is not logged in sees the shop: only **published** products on the Live stage with their live prices (never a
+draft), only products a visitor may **see** (not a page for members only), and only **purchasable** buyables. Prices
+are those of a visitor in the shop's own currency: never the price of a customer group or the currency of whoever
+runs the task or planned the job (a queued job runs as that person). Products with variations are emitted as separate
+items; `catalog-data` supplies the shared `item_group_id` so a channel can group variants.
 
 The product id in every feed is `catalog-data`'s locked `feedId()`, so a product's `id` here and its
 `content_ids` in conversion tracking agree by construction.
 
 ## Generating, scheduling & serving
 
-- **Schedule:** `GenerateProductFeedJob` is a recurring, self-re-arming QueuedJob (default nightly,
-  `regenerate_interval_mins`). Arm it once with `--schedule` (below).
+- **Schedule:** `GenerateProductFeedJob` renews every enabled channel's feed, nightly by default
+  (`regenerate_interval_mins`). It keeps itself going: each run plans the next one before it starts, so one that fails
+  doesn't stop the schedule. A database build (`dev/build`) starts it when it isn't there (never started, or stopped
+  by an error), with the first run on the next run of the queue. A run paused in the CMS (*Jobs*) stays paused; set
+  `regenerate_interval_mins: 0` to only generate when you run the task. Finished runs are removed from the list of
+  jobs after `keep_finished_days` (7).
+- **Cron:** the queue is processed from OS cron, every minute, as the web server's user (so the feed files can be
+  replaced):
+
+  ```
+  * * * * * php /path/to/site/vendor/bin/sake tasks:ProcessJobQueueTask
+  ```
+
+  Set `SS_BASE_URL` in `.env` (e.g. `https://shop.example/`): from cron that is where the links in the feed get the
+  address of the shop.
 - **CLI / on demand:** `GenerateProductFeedTask` — `sake tasks:ProductFeed-Generate` (all enabled channels),
-  `--channel=google` (one), `--schedule` (arm the job). Also runnable over HTTP at
-  `dev/tasks/ProductFeed-Generate` (preferred where core's `sellingPrice()` touches the cart session).
+  `--channel=google` (one), `--schedule` (plan the job). Also runnable in the browser at
+  `dev/tasks/ProductFeed-Generate`; both give the same feed. It exits with an error code when a channel could not be
+  written.
+- **When something goes wrong:** a product that can't be added is left out of the feed and logged (the job's messages
+  say how many); a channel that can't be written keeps its previous file, is logged, and the other channels are still
+  written.
 - **Serving:** files are written to `public/feeds/<channel>.<ext>` (config `output_dir`) so your web server can
-  serve them directly at zero request-time cost. A convenience route `feed/<channel>` (config `url_segment`) also
-  streams the cached file with the right `Content-Type` + cache headers, 404ing on an unknown or not-yet-generated
-  channel. Set `ProductFeedController.access_token` to require `?token=…` for an obfuscated, catalogue-exposing
-  feed.
+  serve them directly at zero request-time cost. A file is replaced in one go (written to a hidden temporary file
+  next to it, then renamed), so a reader always gets a complete feed, also when two generations run at the same
+  moment. A convenience route `feed/<channel>` (config `url_segment`) also streams the cached file with the right
+  `Content-Type` + cache headers, 404ing on an unknown or not-yet-generated channel. Set
+  `ProductFeedController.access_token` to require `?token=…` for an obfuscated, catalogue-exposing feed.
+
+> **1.0:** the job renewed the feeds once and then stopped, and from cron it could not ask a price (since
+> silvershop/core 6.1), so a feed was only renewed by running the task in the browser. After updating, run
+> `dev/build` once: it starts the job again. Shopping channels compare the feed with the product page, so renew the
+> feed at least as often as prices change (`regenerate_interval_mins`).
 
 ### Key config
 
@@ -138,7 +153,8 @@ SilverShop\ProductFeed\Service\ProductFeedSelector:
   reading_stage: 'Live'     # publish state the feed reads
 
 SilverShop\ProductFeed\Job\GenerateProductFeedJob:
-  regenerate_interval_mins: 1440
+  regenerate_interval_mins: 1440   # 0 = only when the task is run
+  keep_finished_days: 7
 
 SilverShop\ProductFeed\Control\ProductFeedController:
   cache_max_age: 3600

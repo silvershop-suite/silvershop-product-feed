@@ -19,6 +19,8 @@ use SilverStripe\Versioned\Versioned;
  * except the stage and the per-product flag):
  *
  *  - **published** — only products on the configured reading stage (Live by default);
+ *  - **visible** — a visitor who is not logged in may see the product page ({@code canView()}), so a page for
+ *    members only stays out;
  *  - **purchasable** — {@code canPurchase()} must hold (checked per buyable, variations included);
  *  - **not excluded** — the per-product "Exclude from feed" flag is off;
  *  - **categories** — if any include categories are set, the product must be in one of them (recursively, via the
@@ -29,7 +31,9 @@ use SilverStripe\Versioned\Versioned;
  *
  * {@link ProductFeedGenerator} calls {@see self::eligibleProducts()} for the DB-level product set, then expands each
  * product into the buyables to emit ({@see self::buyablesFor()}) and applies the per-buyable gate
- * ({@see self::isEligible()}). All reads must happen inside a reading-stage context (the generator wraps them).
+ * ({@see self::isEligible()}). All reads must happen the way a visitor sees the shop ({@link PublicView}: the reading
+ * stage, a request of its own, nobody logged in); the generator wraps them. Otherwise the prices, and what may be
+ * seen and bought, are those of whoever runs it.
  */
 class ProductFeedSelector
 {
@@ -82,6 +86,16 @@ class ProductFeedSelector
     }
 
     /**
+     * Whether a visitor may see the product page. Asked as whoever is logged in, which is nobody inside
+     * {@link PublicView}. Only on the live site: on the draft site (a test setup) nothing can be seen without CMS
+     * rights.
+     */
+    public function isVisible(Product $product): bool
+    {
+        return Versioned::get_stage() !== Versioned::LIVE || $product->canView();
+    }
+
+    /**
      * The final per-buyable gate: purchasable, and above the configured minimum price. (The product-level exclude
      * flag and the category/brand rules are already applied by {@see self::eligibleProducts()}; for a variation the
      * parent product passed those rules.)
@@ -103,7 +117,7 @@ class ProductFeedSelector
 
     /**
      * Stream every feed-eligible buyable for the whole catalogue, product by product, so the generator never holds
-     * more than one product's buyables in memory. Must run inside the reading-stage context.
+     * more than one product's buyables in memory. Must run inside {@link PublicView}.
      *
      * @return \Generator<int, Buyable>
      */
@@ -112,7 +126,7 @@ class ProductFeedSelector
         $siteConfig ??= SiteConfig::current_site_config();
 
         foreach ($this->eligibleProducts($siteConfig) as $product) {
-            if (!$product instanceof Product) {
+            if (!$product instanceof Product || !$this->isVisible($product)) {
                 continue;
             }
             foreach ($this->buyablesFor($product) as $buyable) {

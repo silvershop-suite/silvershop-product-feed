@@ -37,12 +37,17 @@ class FakeChannelFeed extends AbstractChannelFeed implements TestOnly
         if (str_starts_with($data->feedId(), 'SKIP')) {
             return [];
         }
+        if (str_starts_with($data->feedId(), 'BAD')) {
+            throw new \RuntimeException('This product can\'t be fed');
+        }
 
         return [
             'id' => $data->feedId(),
             'price' => $data->formattedPrice(),
+            'sale' => $data->formattedSalePrice(),
             'availability' => $data->availability()->value,
             'title' => $data->title(),
+            'link' => $data->link(),
         ];
     }
 }

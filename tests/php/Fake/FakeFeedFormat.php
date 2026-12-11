@@ -37,11 +37,13 @@ class FakeFeedFormat implements FeedFormat, TestOnly
     public function renderItem(array $mapped): string
     {
         return sprintf(
-            "ITEM id=%s price=%s avail=%s title=%s\n",
+            "ITEM id=%s price=%s avail=%s sale=%s title=%s link=%s\n",
             (string) ($mapped['id'] ?? ''),
             (string) ($mapped['price'] ?? ''),
             (string) ($mapped['availability'] ?? ''),
-            (string) ($mapped['title'] ?? '')
+            (string) ($mapped['sale'] ?? ''),
+            (string) ($mapped['title'] ?? ''),
+            (string) ($mapped['link'] ?? '')
         );
     }
 

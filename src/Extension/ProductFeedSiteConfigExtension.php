@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace SilverShop\ProductFeed\Extension;
 
 use SilverShop\Page\ProductCategory;
+use Psr\Log\LoggerInterface;
 use SilverShop\ProductFeed\Control\ProductFeedController;
+use SilverShop\ProductFeed\Job\GenerateProductFeedJob;
 use SilverShop\ProductFeed\Registry\ChannelFeedRegistry;
 use SilverShop\ProductFeed\Service\ProductFeedGenerator;
 use SilverStripe\Core\Extension;
+use SilverStripe\Core\Injector\Injector;
+use SilverStripe\ORM\DB;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\HeaderField;
 use SilverStripe\Forms\LiteralField;
@@ -39,6 +43,24 @@ class ProductFeedSiteConfigExtension extends Extension
         'ProductFeedIncludeCategories' => ProductCategory::class,
         'ProductFeedExcludeCategories' => ProductCategory::class,
     ];
+
+    /**
+     * Start the nightly regeneration on a database build when it isn't there: never started, stopped by an error, or
+     * the job of 1.0 that only ran once. Not when somebody paused it in the CMS, and never in the way of a build.
+     */
+    protected function onRequireDefaultRecords(): void
+    {
+        try {
+            if (GenerateProductFeedJob::scheduleNext(true)) {
+                DB::alteration_message('Product feed: regeneration planned', 'created');
+            }
+        } catch (\Throwable $error) {
+            Injector::inst()->get(LoggerInterface::class)->error(
+                'Product feed: the regeneration could not be planned: ' . $error->getMessage(),
+                ['exception' => $error]
+            );
+        }
+    }
 
     protected function updateCMSFields(FieldList $fields): void
     {

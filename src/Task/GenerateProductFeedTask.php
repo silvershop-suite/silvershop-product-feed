@@ -18,8 +18,9 @@ use Symfony\Component\Console\Input\InputOption;
  * on demand. With no options it regenerates every enabled channel; {@code --channel=<key>} targets one registered
  * channel (enabled or not); {@code --schedule} (re-)arms the recurring job.
  *
- * Note: core's {@code sellingPrice()} can touch the cart session, so prefer running this over HTTP
- * ({@code dev/tasks/ProductFeed-Generate}) rather than bare CLI on sites that hit that path.
+ * It works the same from the command line and in the browser: the feed is always made the way a visitor who is not
+ * logged in sees the shop ({@link \SilverShop\ProductFeed\Service\PublicView}). Exits with an error code when a
+ * channel could not be written, so cron can report it.
  */
 class GenerateProductFeedTask extends BuildTask
 {
@@ -41,8 +42,10 @@ class GenerateProductFeedTask extends BuildTask
     protected function execute(InputInterface $input, PolyOutput $output): int
     {
         if ($input->getOption('schedule')) {
-            GenerateProductFeedJob::scheduleNext();
-            $output->writeln('Recurring regeneration job scheduled (if it was not already).');
+            $output->writeln(GenerateProductFeedJob::scheduleNext()
+                ? 'Recurring regeneration job scheduled.'
+                : 'Recurring regeneration job not scheduled: one is already waiting or paused, no channel is enabled, '
+                    . 'or regenerate_interval_mins is 0.');
         }
 
         $generator = ProductFeedGenerator::create();
@@ -53,25 +56,49 @@ class GenerateProductFeedTask extends BuildTask
                 $output->writeln(sprintf('Unknown channel "%s". Registered: %s', $channelKey, $this->registeredList()));
                 return Command::FAILURE;
             }
-            $result = $generator->generateChannel($channelKey);
+            try {
+                $result = $generator->generateChannel($channelKey);
+            } catch (\Throwable $e) {
+                $output->writeln(sprintf('"%s" could not be written, the previous file stays: %s', $channelKey, $e->getMessage()));
+                return Command::FAILURE;
+            }
             if ($result === null) {
                 $output->writeln(sprintf('Channel "%s" could not be generated.', $channelKey));
                 return Command::FAILURE;
             }
-            $output->writeln(sprintf('Generated "%s": %d item(s) → %s', $channelKey, (int) $result['items'], (string) $result['path']));
+            $this->report($output, $channelKey, $result);
             return Command::SUCCESS;
         }
 
         $results = $generator->generateAll();
-        if ($results === []) {
+        $errors = $generator->getErrors();
+        if ($results === [] && $errors === []) {
             $output->writeln('No channels enabled. Enable one in ChannelFeedRegistry.enabled_channels, or pass --channel=<key>.');
             return Command::SUCCESS;
         }
         foreach ($results as $key => $result) {
-            $output->writeln(sprintf('Generated "%s": %d item(s) → %s', $key, (int) $result['items'], (string) $result['path']));
+            $this->report($output, $key, $result);
+        }
+        foreach ($errors as $key => $error) {
+            $output->writeln(sprintf('"%s" could not be written, the previous file stays: %s', $key, $error));
         }
 
-        return Command::SUCCESS;
+        return $errors === [] ? Command::SUCCESS : Command::FAILURE;
+    }
+
+    /**
+     * @param array{channel: string, path: string, items: int, skipped: int} $result
+     */
+    private function report(PolyOutput $output, string $key, array $result): void
+    {
+        $output->writeln(sprintf('Generated "%s": %d item(s) → %s', $key, (int) $result['items'], (string) $result['path']));
+        if ($result['skipped'] > 0) {
+            $output->writeln(sprintf(
+                '%d left out of "%s" because of an error, see the log.',
+                (int) $result['skipped'],
+                $key
+            ));
+        }
     }
 
     private function registeredList(): string
